@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Portfolio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+* {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+}
+
+body {
+font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+background: #fff;
+overflow: hidden;
+height: 100vh;
+}
+
+a {
+text-decoration: none;
+color: inherit;
+}
+
+/* Header */
+header {
+height: 70px;
+width: 100%;
+display: flex;
+align-items: center;
+justify-content: center;
+border-bottom: 1px solid #eee;
+position: relative;
+z-index: 20;
+background: #fff;
+}
+
+nav {
+display: flex;
+gap: 28px;
+}
+
+nav a {
+padding: 8px 18px;
+border-radius: 999px;
+font-weight: 500;
+color: #777;
+transition: all 0.25s ease;
+}
+
+nav a.active {
+background: #000;
+color: #fff;
+}
+
+nav a:hover {
+color: #000;
+}
+
+/* Main */
+main {
+height: calc(100vh - 70px);
+display: flex;
+align-items: center;
+justify-content: center;
+position: relative;
+}
+
+/* Carousel Container */
+.carousel-container {
+width: 100%;
+height: 100%;
+display: flex;
+align-items: center;
+justify-content: center;
+perspective: 1200px;
+}
+
+.carousel-wrapper {
+width: 600px;
+height: 600px;
+position: relative;
+transform-style: preserve-3d;
+}
+
+.carousel-ring {
+width: 100%;
+height: 100%;
+position: relative;
+transform-style: preserve-3d;
+transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Card */
+.card {
+position: absolute;
+top: 50%;
+left: 50%;
+width: 260px;
+height: 260px;
+border-radius: 28px;
+overflow: hidden;
+background: #fff;
+cursor: pointer;
+transform-style: preserve-3d;
+transition: opacity 0.4s, filter 0.4s, box-shadow 0.4s;
+box-shadow: 0 25px 45px rgba(0, 0, 0, 0.14);
+user-select: none;
+-webkit-user-select: none;
+pointer-events: auto;
+z-index: 1;
+}
+
+.card.active {
+z-index: 10;
+}
+
+.carousel-container {
+cursor: grab;
+}
+
+.carousel-container:active {
+cursor: grabbing;
+}
+
+.card img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: block;
+}
+
+.card.inactive {
+opacity: 0.4;
+filter: blur(0.6px) saturate(0.95);
+box-shadow: 0 14px 26px rgba(0, 0, 0, 0.08);
+}
+
+.card.active {
+opacity: 1;
+filter: none;
+box-shadow: 0 28px 55px rgba(0, 0, 0, 0.18);
+z-index: 10;
+}
+
+.card:focus {
+outline: 2px solid #000;
+outline-offset: 4px;
+}
+
+/* Overlay */
+.overlay {
+position: fixed;
+top: 0;
+left: 0;
+right: 0;
+bottom: 0;
+background: #fff;
+opacity: 0;
+pointer-events: none;
+z-index: 999;
+transition: opacity 0.3s;
+}
+
+.overlay.show {
+opacity: 0.1;
+pointer-events: auto;
+}
+
+/* Fly Card */
+.fly-card {
+position: fixed;
+border-radius: 28px;
+overflow: hidden;
+background: #fff;
+box-shadow: 0 25px 45px rgba(0, 0, 0, 0.18);
+z-index: 1000;
+transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fly-card img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: block;
+}
+
+.locked {
+pointer-events: none;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+.carousel-wrapper {
+width: 100%;
+height: 100%;
+max-width: 400px;
+max-height: 400px;
+}
+.card {
+width: 200px;
+height: 200px;
+}
+}
+</style>
+</head>
+
+<body>
+<header>
+<nav>
+<a href="about.html">About</a>
+<a class="active" href="portfolio.html">Portfolio</a>
+<a href="contact.html">Contact</a>
+</nav>
+</header>
+
+<main>
+<div class="carousel-container">
+<div class="carousel-wrapper">
+<div class="carousel-ring" id="ring">
+<a class="card" href="project-01.html" data-idx="1">
+<img src="1.png" alt="Project 1">
+</a>
+<a class="card" href="project-02.html" data-idx="2">
+<img src="2.png" alt="Project 2">
+</a>
+<a class="card" href="project-03.html" data-idx="3">
+<img src="3.png" alt="Project 3">
+</a>
+<a class="card" href="project-04.html" data-idx="4">
+<img src="4.png" alt="Project 4">
+</a>
+<a class="card" href="project-05.html" data-idx="5">
+<img src="5.png" alt="Project 5">
+</a>
+<a class="card" href="project-06.html" data-idx="6">
+<img src="6.png" alt="Project 6">
+</a>
+<a class="card" href="project-07.html" data-idx="7">
+<img src="7.png" alt="Project 7">
+</a>
+</div>
+</div>
+</div>
+</main>
+
+<div class="overlay" id="overlay"></div>
+
+<script>
+(function() {
+'use strict';
+
+// 获取元素
+const ring = document.getElementById('ring');
+const cards = Array.from(document.querySelectorAll('.card'));
+const overlay = document.getElementById('overlay');
+const total = cards.length;
+
+if (!ring || cards.length === 0) {
+console.error('Carousel elements not found');
+return;
+}
+
+// 状态 - 索引从1开始
+let currentIndex = 1; // 从1开始
+let isLocked = false;
+let wheelCooldown = false;
+let radius = window.innerWidth < 700 ? 320 : 420;
+
+// 计算角度
+const angleStep = 360 / total;
+
+// 更新轮播位置
+function updateCarousel() {
+// 将索引转换为数组索引（从0开始）
+const arrayIndex = currentIndex - 1;
+
+// 旋转整个环
+ring.style.transform = `rotateY(${-arrayIndex * angleStep}deg)`;
+
+// 更新每张卡片的位置和状态
+cards.forEach((card, arrayIdx) => {
+const angle = angleStep * arrayIdx;
+const z = radius;
+
+card.style.transform =
+`translate(-50%, -50%) rotateY(${angle}deg) translateZ(${z}px)`;
+
+// 更新激活状态（比较data-idx和currentIndex）
+const cardIdx = parseInt(card.getAttribute('data-idx'), 10);
+if (cardIdx === currentIndex) {
+card.classList.add('active');
+card.classList.remove('inactive');
+} else {
+card.classList.add('inactive');
+card.classList.remove('active');
+}
+});
+
+console.log('Carousel updated - Current index:', currentIndex, '(array index:', arrayIndex + ')');
+}
+
+// 下一张
+function next() {
+if (isLocked || wheelCooldown) return;
+currentIndex = currentIndex >= total ? 1 : currentIndex + 1;
+updateCarousel();
+}
+
+// 上一张
+function prev() {
+if (isLocked || wheelCooldown) return;
+currentIndex = currentIndex <= 1 ? total : currentIndex - 1;
+updateCarousel();
+}
+
+// 跳转到指定索引（从1开始）
+function goTo(index) {
+if (isLocked) return;
+if (index < 1 || index > total) {
+console.error('Invalid index:', index, 'should be between 1 and', total);
+return;
+}
+currentIndex = index;
+updateCarousel();
+}
+
+// 锁定/解锁
+function lock() {
+isLocked = true;
+document.body.classList.add('locked');
+}
+
+function unlock() {
+isLocked = false;
+document.body.classList.remove('locked');
+if (overlay) {
+overlay.classList.remove('show');
+}
+}
+
+// 全屏展开动画
+function expandCard(card, href) {
+console.log('expandCard called with:', {card, href});
+
+if (!card || !href) {
+console.error('Invalid card or href in expandCard');
+return;
+}
+
+lock();
+
+try {
+const rect = card.getBoundingClientRect();
+console.log('Card rect:', rect);
+
+const img = card.querySelector('img');
+if (!img) {
+console.error('No image found in card');
+unlock();
+return;
+}
+
+console.log('Image src:', img.src);
+
+// 创建飞行卡片
+const fly = document.createElement('div');
+fly.className = 'fly-card';
+fly.style.left = rect.left + 'px';
+fly.style.top = rect.top + 'px';
+fly.style.width = rect.width + 'px';
+fly.style.height = rect.height + 'px';
+fly.style.borderRadius = '28px';
+
+const flyImg = document.createElement('img');
+flyImg.src = img.src || img.getAttribute('src') || '';
+flyImg.alt = img.alt || '';
+fly.appendChild(flyImg);
+document.body.appendChild(fly);
+
+console.log('Fly card created and added to DOM');
+
+// 显示遮罩
+if (overlay) {
+overlay.classList.add('show');
+}
+
+// 计算目标位置
+const margin = 18;
+const targetW = window.innerWidth - margin * 2;
+const targetH = window.innerHeight - margin * 2;
+
+console.log('Target size:', {targetW, targetH});
+
+// 执行动画
+requestAnimationFrame(() => {
+fly.style.left = margin + 'px';
+fly.style.top = margin + 'px';
+fly.style.width = targetW + 'px';
+fly.style.height = targetH + 'px';
+fly.style.borderRadius = '18px';
+console.log('Animation started');
+});
+
+// 跳转 - 确保一定会跳转
+const jumpTimeout = setTimeout(() => {
+console.log('Timeout reached, navigating to:', href);
+try {
+if (fly.parentNode) {
+fly.parentNode.removeChild(fly);
+}
+} catch (e) {
+console.warn('Error removing fly card:', e);
+}
+
+// 多重跳转方案确保成功
+try {
+console.log('Attempting navigation method 1: location.href');
+window.location.href = href;
+
+// 备用方案
+setTimeout(() => {
+if (document.body.classList.contains('locked')) {
+console.log('Method 1 failed, trying method 2: location.assign');
+try {
+window.location.assign(href);
+} catch (e2) {
+console.error('Method 2 failed:', e2);
+try {
+window.location.replace(href);
+} catch (e3) {
+console.error('All methods failed:', e3);
+unlock();
+}
+}
+}
+}, 100);
+} catch (navError) {
+console.error('Navigation error:', navError);
+unlock();
+}
+}, 800);
+
+// 如果用户按ESC，取消跳转
+const escHandler = function(e) {
+if (e.key === 'Escape') {
+clearTimeout(jumpTimeout);
+if (fly.parentNode) {
+fly.parentNode.removeChild(fly);
+}
+unlock();
+window.removeEventListener('keydown', escHandler);
+}
+};
+window.addEventListener('keydown', escHandler);
+
+} catch (error) {
+console.error('Expand error:', error);
+unlock();
+}
+}
+
+// 点击事件 - 索引从1开始
+cards.forEach((card, arrayIndex) => {
+// 确保data-idx正确（从1开始）
+if (!card.hasAttribute('data-idx')) {
+card.setAttribute('data-idx', (arrayIndex + 1).toString());
+}
+
+// 直接使用click事件，最简单可靠
+card.addEventListener('click', function(e) {
+e.preventDefault();
+e.stopPropagation();
+e.stopImmediatePropagation();
+
+console.log('=== CARD CLICKED ===');
+console.log('Array index:', arrayIndex);
+console.log('Data-idx:', this.getAttribute('data-idx'));
+console.log('Href:', this.getAttribute('href'));
+console.log('Current index:', currentIndex);
+console.log('Is locked:', isLocked);
+
+if (isLocked) {
+console.log('Carousel is locked, ignoring click');
+return false;
+}
+
+const idx = parseInt(this.getAttribute('data-idx'), 10);
+const href = this.getAttribute('href');
+
+console.log('Parsed idx:', idx, 'href:', href);
+
+// 索引范围是1到total
+if (isNaN(idx) || idx < 1 || idx > total) {
+console.error('Invalid index:', idx, 'should be between 1 and', total);
+return false;
+}
+
+if (!href || href.trim() === '') {
+console.error('No href found for card:', idx);
+return false;
+}
+
+console.log('Processing click - idx:', idx, 'href:', href, 'currentIndex:', currentIndex);
+
+// 如果点击的不是当前卡片，先转到该卡片，然后跳转
+if (idx !== currentIndex) {
+console.log('Not current card, switching to:', idx);
+goTo(idx);
+// 等待动画完成后再跳转
+setTimeout(() => {
+console.log('Animation complete, navigating to:', href);
+expandCard(this, href);
+}, 600);
+return false;
+}
+
+// 点击当前卡片，直接执行展开动画
+console.log('Current card clicked, expanding to:', href);
+expandCard(this, href);
+return false;
+}, true); // 使用捕获阶段，确保优先处理
+
+// 双击直接跳转
+card.addEventListener('dblclick', function(e) {
+e.preventDefault();
+e.stopPropagation();
+if (isLocked) return;
+const href = this.getAttribute('href');
+if (href) {
+console.log('Double click - direct navigation to:', href);
+window.location.href = href;
+}
+});
+
+// 添加mousedown事件用于调试
+card.addEventListener('mousedown', function(e) {
+const idx = this.getAttribute('data-idx');
+console.log('Card mousedown detected - data-idx:', idx, 'array index:', arrayIndex);
+});
+});
+
+// 鼠标拖动功能
+let isDragging = false;
+let dragStartX = 0;
+let dragStartY = 0;
+let dragStartIndex = 0;
+let dragThreshold = 50; // 拖动阈值，超过这个距离才切换
+let hasDragged = false; // 标记是否真的拖动了
+
+const carouselContainer = document.querySelector('.carousel-container');
+
+if (carouselContainer) {
+// 鼠标按下 - 只在空白区域启动拖动
+carouselContainer.addEventListener('mousedown', function(e) {
+if (isLocked) return;
+
+// 如果点击的是卡片或卡片内的元素，不启动拖动（让点击事件处理）
+const clickedCard = e.target.closest('.card');
+if (clickedCard) {
+console.log('Clicked on card, not starting drag. Card:', clickedCard);
+console.log('Card href:', clickedCard.getAttribute('href'));
+return;
+}
+
+isDragging = true;
+hasDragged = false;
+dragStartX = e.clientX;
+dragStartY = e.clientY;
+dragStartIndex = currentIndex;
+
+// 防止文本选择
+e.preventDefault();
+
+// 改变鼠标样式
+document.body.style.cursor = 'grabbing';
+carouselContainer.style.cursor = 'grabbing';
+
+console.log('Mouse down - start dragging (blank area)');
+}, true); // 使用捕获阶段，但优先级低于卡片点击
+
+// 鼠标移动
+let mouseMoveHandler = function(e) {
+if (!isDragging || isLocked) return;
+
+const deltaX = e.clientX - dragStartX;
+const deltaY = e.clientY - dragStartY;
+const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+
+// 如果移动距离超过阈值，标记为拖动
+if (distance > 10) {
+hasDragged = true;
+}
+
+// 只响应水平拖动
+if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > dragThreshold) {
+// 根据拖动方向切换
+if (deltaX > 0) {
+// 向右拖动，显示上一张
+if (currentIndex === dragStartIndex) {
+prev();
+}
+} else {
+// 向左拖动，显示下一张
+if (currentIndex === dragStartIndex) {
+next();
+}
+}
+// 重置拖动状态，避免重复切换
+isDragging = false;
+document.body.style.cursor = '';
+if (carouselContainer) {
+carouselContainer.style.cursor = '';
+}
+}
+};
+
+document.addEventListener('mousemove', mouseMoveHandler);
+
+// 鼠标释放
+let mouseUpHandler = function(e) {
+if (isDragging) {
+isDragging = false;
+document.body.style.cursor = '';
+if (carouselContainer) {
+carouselContainer.style.cursor = '';
+}
+
+// 如果只是点击没有拖动，不阻止点击事件
+if (!hasDragged) {
+console.log('Mouse up - was click, not drag');
+} else {
+console.log('Mouse up - was drag');
+}
+
+hasDragged = false;
+}
+};
+
+document.addEventListener('mouseup', mouseUpHandler);
+
+// 鼠标离开窗口
+document.addEventListener('mouseleave', function(e) {
+if (isDragging) {
+isDragging = false;
+hasDragged = false;
+document.body.style.cursor = '';
+if (carouselContainer) {
+carouselContainer.style.cursor = '';
+}
+}
+});
+}
+
+// 滚轮事件
+window.addEventListener('wheel', function(e) {
+if (isLocked) return;
+e.preventDefault();
+
+if (wheelCooldown) return;
+wheelCooldown = true;
+
+if (e.deltaY > 0) {
+next();
+} else {
+prev();
+}
+
+setTimeout(() => {
+wheelCooldown = false;
+}, 500);
+}, { passive: false });
+
+// 键盘事件
+window.addEventListener('keydown', function(e) {
+if (isLocked) return;
+if (e.key === 'ArrowRight') next();
+if (e.key === 'ArrowLeft') prev();
+if (e.key === 'Escape') unlock();
+});
+
+// 触摸事件
+let touchStartX = 0;
+cards.forEach(card => {
+card.addEventListener('touchstart', function(e) {
+touchStartX = e.touches[0].clientX;
+}, { passive: true });
+
+card.addEventListener('touchend', function(e) {
+if (isLocked) return;
+const touchEndX = e.changedTouches[0].clientX;
+const diff = touchStartX - touchEndX;
+if (Math.abs(diff) > 50) {
+if (diff > 0) next();
+else prev();
+}
+}, { passive: true });
+});
+
+// 窗口大小改变
+let resizeTimer;
+window.addEventListener('resize', function() {
+clearTimeout(resizeTimer);
+resizeTimer = setTimeout(() => {
+radius = window.innerWidth < 700 ? 320 : 420;
+updateCarousel();
+}, 150);
+});
+
+// 初始化
+updateCarousel();
+
+// 调试信息
+console.log('Carousel initialized:');
+console.log('Total cards:', total);
+console.log('Current index:', currentIndex, '(从1开始)');
+cards.forEach((card, arrayIdx) => {
+const idx = card.getAttribute('data-idx');
+const href = card.getAttribute('href');
+console.log(`Card array[${arrayIdx}]: data-idx=${idx}, href=${href}`);
+});
+})();
+</script>
+</body>
+</html>

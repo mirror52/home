@@ -1,0 +1,631 @@
+/* =========================
+   0) Reset / Base
+========================= */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #111;
+  background: #fff;
+}
+
+/* =========================
+   1) Header / Top Bar
+========================= */
+header {
+  background: #fff;
+  border-bottom: 1px solid #eee;
+}
+
+/* 你原来有 .nav，这里统一管理 */
+.nav {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+}
+
+/* 导航居中：只要 header 里用 <div class="nav center-nav"> */
+.center-nav {
+  justify-content: center;
+}
+
+/* =========================
+   2) Sliding Navigation
+   需要配合 HTML:
+   <nav class="nav-menu" id="navMenu">
+     <span class="nav-indicator" id="navIndicator"></span>
+     <a class="nav-item ...">About</a> ...
+   </nav>
+========================= */
+.nav-menu {
+  position: relative;
+  display: flex;
+  gap: 18px;
+  padding: 10px;             /* 给滑块留空间 */
+  border-radius: 999px;
+}
+
+/* 三个按钮 */
+.nav-item {
+  position: relative;
+  z-index: 2;                /* 必须比滑块高 */
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 800;
+  color: #777;
+  transition: color 0.2s ease;
+}
+
+.nav-item:hover {
+  color: #111;
+}
+
+/* 当前页面文字变白（滑块下更清晰） */
+.nav-item.active {
+  color: #fff;
+}
+
+/* 黑色滑块 */
+.nav-indicator {
+  position: absolute;
+  z-index: 1;
+  top: 10px;                 /* 对应 nav-menu 的 padding */
+  left: 10px;
+  height: calc(100% - 20px); /* padding*2 */
+  width: 0px;                /* JS 会设置 */
+  background: #111;
+  border-radius: 999px;
+  transition: left 0.35s ease, width 0.35s ease;
+}
+
+/* =========================
+   3) Main Content
+========================= */
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+h1 {
+  font-size: 36px;
+  margin-bottom: 16px;
+}
+
+p {
+  line-height: 1.7;
+  color: #444;
+}
+
+/* =========================
+   4) About Fullscreen Image
+   About 页 main 用：
+   <main style="padding:0; max-width:none;">
+     <section class="about-fullscreen">...</section>
+   </main>
+========================= */
+.about-fullscreen {
+  width: 100vw;
+  height: calc(100vh - 70px); /* 顶部导航大概 70px */
+  overflow: hidden;
+  background: #fff;           /* 白底 */
+}
+
+/* 全屏图片：cover铺满，不要阴影 */
+.about-fullscreen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+
+  /* 浮现动画初始状态 */
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 1.2s ease, transform 1.2s ease;
+}
+
+/* JS 加 show 后浮现 */
+.about-fullscreen img.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* =========================
+   Sticky Header + Blur on Scroll
+========================= */
+
+/* header 固定在顶部 */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+
+  /* 初始状态（顶部） */
+  background: #fff;
+  transition:
+    background 0.35s ease,
+    backdrop-filter 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+/* 滚动后的状态 */
+header.scrolled {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+  border-bottom: 1px solid rgba(0,0,0,0.08);
+}
+
+/* =========================
+   Portfolio: Fullscreen Sliding A4 Cards
+========================= */
+
+.portfolio-fullscreen {
+  width: 100vw;
+  height: calc(100vh - 70px); /* 顶部导航约 70px */
+  overflow: hidden;
+  background: #fff;
+}
+
+/* 横向滑动容器 */
+.slider {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  gap: 22px;
+  padding: 24px 24px 34px;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 隐藏滚动条（可选） */
+.slider::-webkit-scrollbar { height: 10px; }
+.slider::-webkit-scrollbar-track { background: transparent; }
+.slider::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.12);
+  border-radius: 999px;
+}
+
+/* A4 比例卡片：宽高比 210:297 */
+.card {
+  flex: 0 0 auto;
+  width: min(74vw, 420px);
+  aspect-ratio: 210 / 297;
+  border-radius: 18px;
+  border: 1px solid rgba(0,0,0,0.12);
+  background: #fff;
+  scroll-snap-align: center;
+  position: relative;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  outline: none;
+
+  transition: transform .28s ease, border-color .28s ease, filter .28s ease;
+}
+
+/* 放你的封面图 */
+.card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.02);
+  transition: transform .35s ease, filter .35s ease;
+}
+
+/* 选中效果（当前卡片） */
+.card.is-active {
+  transform: scale(1.06);
+  border-color: rgba(0,0,0,0.55);
+}
+
+.card.is-active img {
+  transform: scale(1.06);
+  filter: saturate(1.05) contrast(1.02);
+}
+
+/* hover 轻微提示（桌面端） */
+@media (hover: hover) {
+  .card:hover {
+    transform: scale(1.03);
+    border-color: rgba(0,0,0,0.35);
+  }
+}
+
+/* 键盘可访问性 */
+.card:focus-visible {
+  border-color: rgba(0,0,0,0.65);
+}
+
+/* =========================
+   Portfolio: 3D Card Deck (like your reference)
+========================= */
+
+.portfolio-3d {
+  width: 100vw;
+  height: calc(100vh - 70px);
+  background: #fff;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+/* 透视舞台 */
+.deck {
+  width: min(1200px, 96vw);
+  height: min(760px, calc(100vh - 120px));
+  position: relative;
+  perspective: 1400px;
+  transform-style: preserve-3d;
+  user-select: none;
+}
+
+/* 卡片：A4 比例 */
+.deck-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(420px, 72vw);
+  aspect-ratio: 210 / 297;
+  transform-style: preserve-3d;
+
+  border-radius: 22px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid rgba(0,0,0,0.12);
+
+  /* 动画过渡 */
+  transition:
+    transform 520ms cubic-bezier(.2,.8,.2,1),
+    opacity 520ms cubic-bezier(.2,.8,.2,1),
+    filter 520ms cubic-bezier(.2,.8,.2,1),
+    border-color 520ms cubic-bezier(.2,.8,.2,1);
+
+  will-change: transform, opacity, filter;
+}
+
+/* 封面图填满 */
+.deck-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 用 CSS 变量控制每张卡相对中心的“偏移” */
+.deck-card {
+  /* offset: -3..0..+3 */
+  --o: 0;
+  --abs: 0;                 /* JS 会写成 Math.abs(o) */
+  --gap: 210px;             /* 横向间距 */
+  --zstep: 120px;           /* Z 轴层级 */
+  --rot: 14deg;             /* 旋转角度 */
+
+  /* 关键：3D 叠卡布局（非常像你图） */
+  transform:
+    translate(-50%, -50%)
+    translateX(calc(var(--o) * var(--gap)))
+    translateZ(calc((3 - var(--abs)) * var(--zstep)))
+    rotateY(calc(var(--o) * var(--rot)))
+    rotateZ(calc(var(--o) * -1.2deg))
+    scale(calc(1 - (var(--abs) * 0.06)));
+}
+
+/* 离中心越远越淡（像景深） */
+.deck-card {
+  opacity: calc(1 - (var(--abs) * 0.16));
+  filter: blur(calc(var(--abs) * 0.6px));
+}
+
+/* 选中态（中心卡） */
+.deck-card.is-active {
+  border-color: rgba(0,0,0,0.55);
+  filter: none;
+  opacity: 1;
+}
+
+/* 让中心卡可点击，边上的卡也可点击用于切换 */
+.deck-card {
+  cursor: pointer;
+}
+
+/* 为了更像“卡片叠放”，控制层级 */
+.deck-card { z-index: calc(10 - var(--abs)); }
+
+/* 小屏适配：缩小间距 */
+@media (max-width: 720px) {
+  .deck-card { --gap: 150px; --rot: 12deg; }
+}
+
+/* =========================
+   Square 3D Carousel
+========================= */
+
+.carousel-3d {
+  width: 100vw;
+  height: calc(100vh - 70px);
+  display: grid;
+  place-items: center;
+  background: #fff;
+  overflow: hidden;
+}
+
+/* 3D 舞台 */
+.carousel-stage {
+  position: relative;
+  width: 600px;
+  height: 600px;
+  perspective: 1200px;
+}
+
+/* 旋转容器 */
+.carousel-ring {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(.2,.8,.2,1);
+}
+
+/* 正方形卡片 */
+.carousel-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 180px;
+  height: 180px;
+  transform-style: preserve-3d;
+
+  background: #fff;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(0,0,0,0.15);
+
+  cursor: pointer;
+
+  transition:
+    transform 0.9s cubic-bezier(.2,.8,.2,1),
+    opacity 0.6s ease,
+    filter 0.6s ease;
+}
+
+/* 封面图 */
+.carousel-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 非选中态弱化 */
+.carousel-card.is-dim {
+  opacity: 0.45;
+  filter: blur(1px);
+}
+
+/* 选中态 */
+.carousel-card.is-active {
+  opacity: 1;
+  filter: none;
+  border-color: rgba(0,0,0,0.6);
+}
+
+/* 默认所有卡片不接收点击（防止重叠挡住） */
+.carousel-card{
+  pointer-events: none;
+}
+
+/* 只有正面那张卡才可点 */
+.carousel-card.is-front{
+  pointer-events: auto;
+}
+
+@font-face {
+  font-family: Millik;
+  font-weight: 700;
+  src: url(./asset/font/Millik.c3f91cb.ttf) format("truetype");
+  text-rendering: optimizeLegibility;
+}
+
+:root {
+  --post-spacing: 1.78vw;
+  --post-size: 25vw;
+  --mask-size: 100vw;
+}
+
+* {
+  padding: 0;
+  margin: 0;
+  font-family: Millik, Arial, sans-serif;
+  font-size: 62.5%;
+  -ms-text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+  -webkit-box-sizing: border-box;
+          box-sizing: border-box;
+}
+
+body {
+  background: #fff;
+  background-image: url(./asset/image/grid.svg);
+  background-repeat: repeat;
+  background-size: 300px 300px;
+}
+
+.title {
+  position: absolute;
+  left: 50%;
+  top: 5%;
+  -webkit-transform: translate(-50%, -5%);
+          transform: translate(-50%, -5%);
+}
+
+.title p {
+  font-size: 4rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+#banner {
+  overflow: hidden;
+  position: relative;
+  width: 100vw;
+  height: calc(var(--post-size) / 0.72);
+  -webkit-mask: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNDQwIiBoZWlnaHQ9IjUwMCIgdmlld0JveD0iMCAwIDE0NDAgNTAwIiBpZD0iaiI+CiAgPHBhdGggZmlsbD0icmdiKDIwMCwyMDAsMjAwKSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMCAwczI3NS4wNCAxMDAgNzIwIDEwMFMxNDQwIDAgMTQ0MCAwdjUwMHMtMjc1LjA0LTEwMC03MjAtMTAwUzAgNTAwIDAgNTAwVjB6Ii8+Cjwvc3ZnPgo=);
+          mask: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNDQwIiBoZWlnaHQ9IjUwMCIgdmlld0JveD0iMCAwIDE0NDAgNTAwIiBpZD0iaiI+CiAgPHBhdGggZmlsbD0icmdiKDIwMCwyMDAsMjAwKSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMCAwczI3NS4wNCAxMDAgNzIwIDEwMFMxNDQwIDAgMTQ0MCAwdjUwMHMtMjc1LjA0LTEwMC03MjAtMTAwUzAgNTAwIDAgNTAwVjB6Ii8+Cjwvc3ZnPgo=);
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+          mask-position: center;
+  -webkit-mask-size: var(--mask-size);
+          mask-size: var(--mask-size);
+  position: absolute;
+  top: 10%;
+}
+
+#banner .img-wrapper {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  position: absolute;
+  width: 100%;
+  float: left;
+  height: calc(var(--post-size) / 0.72);
+  -webkit-transform: translate(13.39vw, 0);
+          transform: translate(13.39vw, 0);
+  -webkit-animation: admission 1.5s;
+          animation: admission 1.5s;
+}
+
+#banner .img-wrapper .img-box {
+  height: 100%;
+  display: inline-block;
+  margin-right: var(--post-spacing);
+  position: relative;
+  cursor: pointer;
+}
+
+#banner .img-wrapper .img-box .info {
+  position: absolute;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  -webkit-box-pack: center;
+      -ms-flex-pack: center;
+          justify-content: center;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 100%;
+  background: rgba(23, 23, 23, 0.5);
+  text-align: center;
+  color: #fff9f1;
+  font-size: 4rem;
+}
+
+#banner .img-wrapper .img-box img {
+  width: var(--post-size);
+  height: 100%;
+  -o-object-position: center;
+     object-position: center;
+  -o-object-fit: cover;
+     object-fit: cover;
+}
+
+#banner .img-wrapper .img-box:last-child {
+  -webkit-transform: translate(-160.68vw, 0);
+          transform: translate(-160.68vw, 0);
+}
+
+.btn-group {
+  height: 15vh;
+  position: absolute;
+  left: 50%;
+  bottom: 0%;
+  -webkit-transform: translate(-50%, -50%);
+          transform: translate(-50%, -50%);
+  -webkit-transition: 1s;
+  transition: 1s;
+  opacity: 0;
+}
+
+.btn-group .btn {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 1px solid #171717;
+  background-color: #fff;
+  margin: 10px;
+  cursor: pointer;
+  -webkit-transition: 0.4s;
+  transition: 0.4s;
+  -webkit-box-sizing: border-box;
+          box-sizing: border-box;
+}
+
+.btn-group .btn:hover {
+  -webkit-transform: scale(1.2);
+          transform: scale(1.2);
+  background-color: #000;
+}
+
+.btn-group .btn:hover .icon {
+  fill: #fff;
+}
+
+.btn-group .btn .icon {
+  width: 30px;
+  height: 30px;
+}
+
+.btn-group .btn .right {
+  -webkit-transform: rotate(180deg);
+          transform: rotate(180deg);
+}
+
+.img-list {
+  left: 0;
+}
+
+@-webkit-keyframes admission {
+  0% {
+    -webkit-transform: translate(140vw, 0);
+            transform: translate(140vw, 0);
+  }
+  100% {
+    -webkit-transform: translate(13.39vw, 0);
+            transform: translate(13.39vw, 0);
+  }
+}
+
+@keyframes admission {
+  0% {
+    -webkit-transform: translate(140vw, 0);
+            transform: translate(140vw, 0);
+  }
+  100% {
+    -webkit-transform: translate(13.39vw, 0);
+            transform: translate(13.39vw, 0);
+  }
+}
+/*# sourceMappingURL=style.css.map */

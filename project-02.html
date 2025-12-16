@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Project 02</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    /* ===== 全局清零：保证 0 缝隙 ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #fff;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      color: #111;
+    }
+
+    /* ===== Back 按钮（固定悬浮，不占布局） ===== */
+    .back {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 9999;
+    }
+    .back a{
+      display: inline-block;
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.45);
+      color: #fff;
+      font-size: 14px;
+      line-height: 1;
+      font-weight: 600;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: background .2s ease;
+    }
+    .back a:hover { background: rgba(0,0,0,0.65); }
+    .back a:active { transform: translateY(1px); }
+
+    /* ===== 无缝容器 ===== */
+    .project { width: 100%; }
+
+    .block {
+      width: 100%;
+      display: block;
+    }
+
+    /* 图片：铺满屏幕宽度，高度按比例自动；display:block 消灭底部空隙 */
+    .block img {
+      width: 100vw;
+      height: auto;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* 视频：同样无缝；用宽度铺满，高度自适应 */
+    .block video {
+      width: 100vw;
+      height: auto;
+      display: block;
+      background: #000; /* 避免黑边区域出现白闪 */
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- 返回 Portfolio -->
+  <div class="back">
+    <a href="portfolio.html">← Back</a>
+  </div>
+
+  <main class="project" aria-label="Project 02 Gallery">
+
+    <!-- 图片 8-11 -->
+    <section class="block">
+      <img src="8-11.png" alt="Project 02 Image 8-11" loading="eager">
+    </section>
+
+    <!-- 图片 8-12 -->
+    <section class="block">
+      <img src="8-12.png" alt="Project 02 Image 8-12" loading="lazy">
+    </section>
+
+    <!-- 图片 8-13 -->
+    <section class="block">
+      <img src="8-13.png" alt="Project 02 Image 8-13" loading="lazy">
+    </section>
+
+    <!-- 图片 8-14 -->
+    <section class="block">
+      <img src="8-14.png" alt="Project 02 Image 8-14" loading="lazy">
+    </section>
+
+    <!-- 图片 8-15 -->
+    <section class="block">
+      <img src="8-15.png" alt="Project 02 Image 8-15" loading="lazy">
+    </section>
+
+    <!-- 视频 3 -->
+    <section class="block">
+      <video src="视频3.mp4" controls playsinline preload="metadata"></video>
+    </section>
+
+    <!-- 视频 4 -->
+    <section class="block">
+      <video src="视频4.mp4" controls playsinline preload="metadata"></video>
+    </section>
+
+    <!-- 视频 5 -->
+    <section class="block">
+      <video src="视频5.mp4" controls playsinline preload="metadata"></video>
+    </section>
+
+    <!-- 视频 6 -->
+    <section class="block">
+      <video src="视频6.mp4" controls playsinline preload="metadata"></video>
+    </section>
+
+  </main>
+
+</body>
+</html>

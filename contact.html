@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contact</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="nav center-nav">
+    <nav class="nav-menu" id="navMenu">
+      <span class="nav-indicator" id="navIndicator"></span>
+
+      <a class="nav-item" href="about.html">About</a>
+      <a class="nav-item" href="portfolio.html">Portfolio</a>
+      <a class="nav-item active" href="contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Contact 主体：全屏图片 -->
+<main style="padding:0; max-width:none;">
+  <section class="about-fullscreen">
+    <!-- ✅ 把 Contact.png 放到和 html 同级目录 -->
+    <img src="Contact.png" alt="Contact image" id="contactImage">
+  </section>
+</main>
+
+<script>
+  // 1) 导航滑块
+  function initSlidingNav(){
+    const menu = document.getElementById("navMenu");
+    const indicator = document.getElementById("navIndicator");
+    const items = menu.querySelectorAll(".nav-item");
+
+    function moveTo(el){
+      indicator.style.width = el.offsetWidth + "px";
+      indicator.style.left = el.offsetLeft + "px";
+    }
+
+    const active = menu.querySelector(".nav-item.active");
+    moveTo(active);
+
+    items.forEach(item => {
+      item.addEventListener("click", () => {
+        items.forEach(i => i.classList.remove("active"));
+        item.classList.add("active");
+        moveTo(item);
+      });
+    });
+
+    window.addEventListener("resize", () => moveTo(menu.querySelector(".nav-item.active")));
+  }
+
+  // 2) 滚动 blur（高级玻璃感）
+  function initHeaderBlur() {
+    const header = document.querySelector("header");
+    if (!header) return;
+
+    function onScroll() {
+      if (window.scrollY > 10) header.classList.add("scrolled");
+      else header.classList.remove("scrolled");
+    }
+    window.addEventListener("scroll", onScroll);
+    onScroll();
+  }
+
+  // 3) 图片浮现
+  function initContactReveal(){
+    const img = document.getElementById("contactImage");
+    if (img) img.classList.add("show");
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    initSlidingNav();
+    initHeaderBlur();
+    initContactReveal();
+  });
+</script>
+
+</body>
+</html>

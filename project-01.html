@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Project 01</title>
+
+  <style>
+    /* ===== 全局清零：保证 0 缝隙 ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; background: #fff; overflow-x: hidden; }
+
+    body{
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC","Microsoft YaHei", Arial, sans-serif;
+      color: #111;
+    }
+
+    /* ===== Back 按钮（固定悬浮，不占布局） ===== */
+    .topbar{
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 9999;
+    }
+    .topbar a{
+      display: inline-block;
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.45);
+      color: #fff;
+      font-size: 14px;
+      line-height: 1;
+      font-weight: 600;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: background .2s ease;
+    }
+    .topbar a:hover{ background: rgba(0,0,0,0.65); }
+    .topbar a:active{ transform: translateY(1px); }
+
+    /* ===== 无缝纵向排版（项目4同款：0 间隙连续） ===== */
+    .stage{
+      width: 100%;
+    }
+
+    .block{
+      width: 100%;
+      display: block;
+    }
+
+    /* 图片：铺满屏幕宽度，按比例显示完整内容（不裁切） */
+    .block img{
+      width: 100vw;
+      height: auto;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      background: #fff;
+    }
+
+    /* 视频：同样无缝；宽度铺满，高度自适应 */
+    .block video{
+      width: 100vw;
+      height: auto;
+      display: block;
+      background: #000;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- 返回 Portfolio -->
+  <div class="topbar">
+    <a href="portfolio.html">← Back</a>
+  </div>
+
+  <main class="stage" aria-label="Project 01 Gallery">
+
+    <!-- Images 1-11 ~ 1-17 -->
+    <section class="block"><img src="1-11.png" alt="Project 01 - Image 1" loading="eager"></section>
+    <section class="block"><img src="1-12.png" alt="Project 01 - Image 2" loading="lazy"></section>
+    <section class="block"><img src="1-13.png" alt="Project 01 - Image 3" loading="lazy"></section>
+    <section class="block"><img src="1-14.png" alt="Project 01 - Image 4" loading="lazy"></section>
+    <section class="block"><img src="1-15.png" alt="Project 01 - Image 5" loading="lazy"></section>
+    <section class="block"><img src="1-16.png" alt="Project 01 - Image 6" loading="lazy"></section>
+    <section class="block"><img src="1-17.png" alt="Project 01 - Image 7" loading="lazy"></section>
+
+    <!-- Video 1 -->
+    <section class="block">
+      <video src="视频1.mp4" controls playsinline preload="metadata"></video>
+    </section>
+
+    <!-- Video 2 -->
+    <section class="block">
+      <video src="视频2.mp4" controls playsinline preload="metadata"></video>
+    </section>
+
+  </main>
+
+</body>
+</html>

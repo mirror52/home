@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>About</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<script>
+  function initHeaderBlur() {
+    const header = document.querySelector("header");
+
+    if (!header) return;
+
+    function onScroll() {
+      if (window.scrollY > 10) {
+        header.classList.add("scrolled");
+      } else {
+        header.classList.remove("scrolled");
+      }
+    }
+
+    window.addEventListener("scroll", onScroll);
+    onScroll(); // 页面刷新时立即判断
+  }
+
+  window.addEventListener("DOMContentLoaded", initHeaderBlur);
+</script>
+
+<body>
+
+<header>
+  <div class="nav center-nav">
+    <nav class="nav-menu" id="navMenu">
+      <span class="nav-indicator" id="navIndicator"></span>
+
+      <a class="nav-item active" href="about.html">About</a>
+      <a class="nav-item" href="portfolio.html">Portfolio</a>
+      <a class="nav-item" href="contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<!-- About 主体：全屏图片 -->
+<main style="padding:0; max-width:none;">
+  <section class="about-fullscreen">
+    <!-- 把图片文件和 html 放同一目录 -->
+    <img src="CV.png" alt="About image" id="aboutImage">
+  </section>
+</main>
+
+<script>
+  function initSlidingNav(){
+    const menu = document.getElementById("navMenu");
+    const indicator = document.getElementById("navIndicator");
+    const items = menu.querySelectorAll(".nav-item");
+
+    function moveTo(el){
+      indicator.style.width = el.offsetWidth + "px";
+      indicator.style.left = el.offsetLeft + "px";
+    }
+
+    const active = menu.querySelector(".nav-item.active");
+    moveTo(active);
+
+    items.forEach(item => {
+      item.addEventListener("click", () => {
+        items.forEach(i => i.classList.remove("active"));
+        item.classList.add("active");
+        moveTo(item);
+      });
+    });
+
+    window.addEventListener("resize", () => moveTo(menu.querySelector(".nav-item.active")));
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    initSlidingNav();
+
+    // 图片浮现
+    const img = document.getElementById("aboutImage");
+    img.classList.add("show");
+  });
+</script>
+
+</body>
+</html>

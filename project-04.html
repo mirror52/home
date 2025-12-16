@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Project 04</title>
+
+  <style>
+    /* ===== 全局清零：保证 0 缝隙 ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #fff;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                   "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    /* ===== Back 按钮（固定悬浮，不占布局，不产生缝隙） ===== */
+    .back-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 9999;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.45);
+      color: #fff;
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: background .2s ease;
+    }
+    .back-btn:hover { background: rgba(0,0,0,0.65); }
+
+    /* ===== 无缝容器：不要用 100vh！ ===== */
+    main {
+      width: 100%;
+    }
+
+    /* ===== 每个块：不留任何空白 ===== */
+    .block {
+      width: 100%;
+      display: block;
+    }
+
+    /* 图片：铺满屏幕宽度，高度按比例自动 => 图片之间无缝 */
+    .block img {
+      width: 100vw;
+      height: auto;
+      display: block;   /* 关键：消灭 img 默认底部空隙 */
+    }
+
+    /* 视频：同样无缝；高度按比例，且不超过屏幕太多 */
+    .block video {
+      width: 100vw;
+      height: auto;
+      display: block;
+      background: #000;
+    }
+  </style>
+</head>
+
+<body>
+
+  <a class="back-btn" href="portfolio.html">← Back</a>
+
+  <main>
+    <!-- 4-11 -->
+    <section class="block">
+      <img src="4-11.png" alt="Project 04 - 4-11">
+    </section>
+
+    <!-- 4-12 -->
+    <section class="block">
+      <img src="4-12.png" alt="Project 04 - 4-12">
+    </section>
+
+    <!-- 4-13 -->
+    <section class="block">
+      <img src="4-13.png" alt="Project 04 - 4-13">
+    </section>
+
+    <!-- 视频7 -->
+    <section class="block">
+      <video src="视频7.mp4" controls playsinline preload="metadata"></video>
+    </section>
+  </main>
+
+</body>
+</html>
